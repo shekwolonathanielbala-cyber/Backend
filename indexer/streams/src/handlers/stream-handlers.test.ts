@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { SorobanEventInput } from "@fundable-indexer/common";
+import type { StreamPersistence } from "../db/repository.js";
+import type { EventIdentityStore, StreamHandlerDeps } from "./persistence.js";
 import { createStreamCancelHandler } from "./stream-cancel.handler.js";
+import { createStreamCreatedHandler } from "./stream-created.handler.js";
 import { createStreamFundedHandler } from "./stream-funded.handler.js";
 import { createStreamWithdrawalHandler } from "./stream-withdrawal.handler.js";
-import { createStreamCreatedHandler } from "./stream-created.handler.js";
-import type { StreamHandlerDeps, EventIdentityStore } from "./persistence.js";
-import type { StreamPersistence } from "../db/repository.js";
 
 const baseEvent: SorobanEventInput = {
   contractId: "CSTREAM123",
@@ -14,7 +14,7 @@ const baseEvent: SorobanEventInput = {
   ledgerClosedAt: "2024-06-01T00:00:00Z",
   topic: ["stream_funded"],
   data: {},
-  id: "event-2",
+  id: "200-2",
   pagingToken: "paging-2",
 };
 
@@ -29,11 +29,13 @@ describe("Stream Handlers", () => {
       fundStream: vi.fn(),
       recordWithdrawal: vi.fn(),
       recordCancel: vi.fn(),
+      // biome-ignore lint/suspicious/noExplicitAny: partial mock
     } as any;
 
     mockEvents = {
       isEventProcessed: vi.fn().mockResolvedValue(false),
       recordEventProcessed: vi.fn().mockResolvedValue(true),
+      // biome-ignore lint/suspicious/noExplicitAny: partial mock
     } as any;
 
     deps = {
@@ -65,7 +67,7 @@ describe("Stream Handlers", () => {
         id: "stream-1",
         sender: "GSENDER",
         recipient: "GRECIPIENT",
-        token: "N/A",
+        token: "",
         totalAmount: "1000",
         startTime: "10000",
         endTime: "20000",

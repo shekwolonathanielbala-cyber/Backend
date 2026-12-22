@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { DonationStatus, Network } from '../../../types/enums';
 
 const ethereumAddressRegex = /^0x[a-fA-F0-9]{40}$/;
@@ -17,7 +17,7 @@ const decimal65x30 = (fieldName: string) =>
         .refine(
             (val) => {
                 const parts = val.split('.');
-                const intDigits = parts[0].replace(/^0+/, '') || '0';
+                const intDigits = (parts[0] ?? '').replace(/^0+/, '') || '0';
                 const fracDigits = parts[1] ?? '';
                 return (
                     intDigits.length + fracDigits.length <=
@@ -98,7 +98,7 @@ export const createDonationSchema = z.object({
 
     network: z
         .nativeEnum(Network, {
-            errorMap: () => ({ message: 'network must be a valid Network' }),
+            error: 'network must be a valid Network',
         })
         .optional(),
 
@@ -110,6 +110,18 @@ export const createDonationSchema = z.object({
         .nullable()
         .optional(),
 });
+
+export const verifyDonationSchema = z
+    .object({
+        transactionHash: z
+            .string()
+            .regex(
+                starknetTransactionHashRegex,
+                'transactionHash must be a valid transaction hash'
+            )
+            .optional(),
+    })
+    .strict();
 
 export const listDonationsQuerySchema = z.object({
     page: z
@@ -163,9 +175,7 @@ export const listDonationsQuerySchema = z.object({
     donation_token: z.string().optional(),
     status: z
         .nativeEnum(DonationStatus, {
-            errorMap: () => ({
-                message: 'status must be a valid DonationStatus',
-            }),
+            error: 'status must be a valid DonationStatus',
         })
         .optional(),
     search: z
@@ -185,4 +195,5 @@ export const donationParamsSchema = z.object({
 });
 
 export type CreateDonationInput = z.infer<typeof createDonationSchema>;
+export type VerifyDonationInput = z.infer<typeof verifyDonationSchema>;
 export type ListDonationsQuery = z.infer<typeof listDonationsQuerySchema>;
